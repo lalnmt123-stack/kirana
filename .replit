@@ -1,0 +1,33 @@
+modules = ["nodejs-20"]
+
+[nix]
+channel = "stable-24_05"
+
+[deployment]
+deploymentTarget = "static"
+publicDir = "dist"
+build = ["sh", "-c", "pnpm install --ignore-workspace && pnpm build"]
+
+[workflows]
+runButton = "Dev Server"
+
+[[workflows.workflow]]
+name = "Dev Server"
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm install --ignore-workspace && pnpm vite --host 0.0.0.0"
+waitForPort = 5173
+
+[[workflows.workflow]]
+name = "Build"
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm install --ignore-workspace && pnpm build"
+
+[[ports]]
+localPort = 5173
+externalPort = 80
